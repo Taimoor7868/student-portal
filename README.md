@@ -132,6 +132,8 @@ password `1234`.
 | `update-new-tables.sql` | Small update file: adds only the `leave_requests`, `fees` and `teachers` tables to an existing database, without deleting any data. Run it once in MySQL Workbench when updating. |
 | `ERD.png` | ER diagram of the database: 9 tables with Primary Keys, Foreign Keys and relationships. |
 | `package.json` | Project information and the list of packages (`express`, `mysql2`) that `npm install` downloads. `npm start` runs the server. |
+| `api/index.js` | Live-hosting entry point. On Vercel it loads the Express app from `server.js` and runs it as a serverless function. Not used on your own computer. |
+| `vercel.json` | Vercel setting: sends every `/api/...` request to `api/index.js`. The website files themselves are served directly. |
 | `README.md` | This guide. |
 
 ## Database Tables
@@ -295,3 +297,47 @@ Concepts used in this project, and where to show them:
   id of `fees` doubles as the receipt number.
 - **SQL injection protection:** server queries use `?` placeholders,
   so user input is treated as data, never as SQL code.
+
+## Deploy Live (Vercel + Aiven MySQL)
+
+The same project also runs live on the internet, free of cost:
+
+- **Vercel** (Hobby plan, free, no card) hosts the website and runs
+  the Node.js API as a serverless function (`api/index.js`).
+- **Aiven MySQL** (free plan) hosts the database in the cloud.
+  Run `database.sql` once on the Aiven database (connect with
+  MySQL Workbench using the Aiven host, port, user and password,
+  with SSL required) to create the `student_portal` database,
+  its 9 tables and the staff accounts.
+
+### Steps
+
+1. Upload all project files to a GitHub repository (including the
+   `api` folder and `vercel.json`). Never upload `node_modules`,
+   and never write a real password in `server.js`.
+2. Go to vercel.com and sign up with GitHub.
+3. Click **Add New → Project** and import the repository.
+4. Framework Preset: **Other**. Leave Build/Output settings empty.
+5. Add these **Environment Variables** (values from your Aiven
+   MySQL service page — the password stays only in Vercel,
+   never in the code):
+
+   | Name | Value |
+   |---|---|
+   | `DB_HOST` | Aiven host |
+   | `DB_USER` | `avnadmin` |
+   | `DB_PASSWORD` | Aiven password |
+   | `DB_NAME` | `student_portal` |
+   | `DB_PORT` | Aiven port |
+   | `DB_SSL` | `true` |
+
+6. Click **Deploy**. After about a minute Vercel gives a live
+   link. Open it and log in as Admin to test.
+
+How it works: Vercel serves `index.html`, `style.css`,
+`script.js` and `data.js` directly. Requests starting with
+`/api/` are sent by `vercel.json` to `api/index.js`, which runs
+the same Express app from `server.js`. Locally nothing changes:
+`node server.js` still starts the server on
+http://localhost:3000 because `server.js` only calls
+`app.listen` when it is run directly.

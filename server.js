@@ -14,11 +14,14 @@
 //   4. node server.js
 //   5. Open http://localhost:3000 in the browser.
 //
-// How it runs LIVE (Render + Aiven MySQL):
+// How it runs LIVE (Vercel + Aiven MySQL):
 //   The hosting company gives the settings through
 //   "environment variables" (DB_HOST, DB_USER, ...), so no
 //   password is written in the code. See README.md,
-//   section "Deploy Live (Render + Aiven MySQL)".
+//   section "Deploy Live (Vercel + Aiven MySQL)".
+//   On Vercel there is no always-running server: the file
+//   api/index.js loads this app and Vercel runs it as a
+//   "serverless function" only when a request arrives.
 // ============================================================
 
 const express = require('express');
@@ -27,15 +30,15 @@ const path = require('path');
 
 const app = express();
 
-// The port comes from the hosting company when live (Render
-// sets PORT automatically). On your own computer it is 3000.
+// The port is used only on your own computer (3000).
+// On Vercel no port is needed: Vercel calls the app itself.
 const PORT = process.env.PORT || 3000;
 
 // ------------------------------------------------------------
 // DATABASE SETTINGS
 // Live hosting: settings come from environment variables
 // (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT), which
-// you type in the Render dashboard — never in the code.
+// you type in the Vercel dashboard — never in the code.
 // On your own computer those variables do not exist, so the
 // local values after "||" are used instead.
 // Change "password" below to your own local MySQL password.
@@ -45,7 +48,12 @@ const DB_CONFIG = {
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || 'YOUR_MYSQL_PASSWORD', // <-- local password here
   database: process.env.DB_NAME || 'student_portal',
-  port: process.env.DB_PORT || 3306
+  port: process.env.DB_PORT || 3306,
+  // Keep the pool small. On Vercel the app runs as a
+  // serverless function and many copies can start at the
+  // same time, so each copy should hold only a few
+  // database connections (Aiven free plan has a limit).
+  connectionLimit: 5
 };
 
 // Cloud MySQL (Aiven) only accepts secure (SSL) connections,
@@ -642,22 +650,35 @@ app.get('/api/stats', async (req, res) => {
   }
 });
 
-// ---------- Start the server ----------
-// "0.0.0.0" means: accept visitors from anywhere. Live
-// hosting needs this; on your own computer it also works.
-app.listen(PORT, '0.0.0.0', async () => {
-  console.log('Student Portal server is running on port ' + PORT + '.');
-  console.log('On your own computer, open: http://localhost:' + PORT);
+// ---------- Start the server (local computer only) ----------
+// "require.main === module" is true only when this file is
+// started directly with:  node server.js
+// That is how it runs on your own computer, so here we open
+// a port and keep listening, exactly as before.
+// On Vercel, api/index.js loads (requires) this file instead,
+// so this block does NOT run — Vercel calls the exported
+// app itself for every request (serverless function).
+if (require.main === module) {
+  // "0.0.0.0" means: accept visitors from anywhere.
+  app.listen(PORT, '0.0.0.0', async () => {
+    console.log('Student Portal server is running on port ' + PORT + '.');
+    console.log('On your own computer, open: http://localhost:' + PORT);
 
-  // Check the database connection once at startup, so a
-  // wrong password/host is reported clearly in the log
-  // instead of failing silently on the first page visit.
-  try {
-    await pool.query('SELECT 1');
-    console.log('Database connection: OK (' + DB_CONFIG.database + ' on ' + DB_CONFIG.host + ').');
-  } catch (error) {
-    console.error('Database connection FAILED: ' + (error.code || error.message));
-    console.error('Please check: MySQL is running, database.sql has been executed,');
-    console.error('and DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / DB_PORT / DB_SSL are correct.');
-  }
-});
+    // Check the database connection once at startup, so a
+    // wrong password/host is reported clearly in the log
+    // instead of failing silently on the first page visit.
+    try {
+      await pool.query('SELECT 1');
+      console.log('Database connection: OK (' + DB_CONFIG.database + ' on ' + DB_CONFIG.host + ').');
+    } catch (error) {
+      console.error('Database connection FAILED: ' + (error.code || error.message));
+      console.error('Please check: MySQL is running, database.sql has been executed,');
+      console.error('and DB_HOST / DB_USER / DB_PASSWORD / DB_NAME / DB_PORT / DB_SSL are correct.');
+    }
+  });
+}
+
+// Export the app so api/index.js can hand it to Vercel.
+// (On your own computer this line does nothing extra:
+// node server.js still starts the server above.)
+module.exports = app;
