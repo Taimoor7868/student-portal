@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2","mysql2":"^3.11.0"},"description":"Student Portal — Web Engineering project (Node.js + Express + MySQL)","engines":{"node":">=18"},"main":"server.js","name":"student-portal","scripts":{"start":"node server.js"},"version":"1.0.0"}

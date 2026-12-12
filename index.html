@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal — Web Engineering Project</title>
+<meta name="description" content="Student Portal: a Web Engineering project for managing students, attendance, results, homework and notices.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     STUDENT PORTAL — Web Engineering Project
+     University of Mianwali | SE 5th (Self)
+
+     This is a single-page website. All "pages" (home, login,
+     dashboards) are sections in this one file. JavaScript shows
+     one section at a time and hides the others.
+     ============================================================ -->
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- ======================= TOP NAVIGATION ======================= -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#" data-page="home">
+    <span class="brand-mark" aria-hidden="true">
+      <!-- Simple graduation-cap logo drawn with SVG -->
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>
+    </span>
+    <span class="brand-text">Student Portal<small>Web Engineering Project</small></span>
+  </a>
+  <nav class="topnav" id="topnav">
+    <a href="#" data-page="home">Home</a>
+    <a href="#" data-page="home" data-scroll="features">Features</a>
+    <a href="#" data-page="group">Project Group</a>
+    <button class="btn btn-light btn-small" data-login-role="student">Student Login</button>
+    <button class="btn btn-accent btn-small" data-login-role="teacher">Teacher / Admin</button>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu">&#9776;</button>
+</header>
+
+<!-- Server warning bar (shown only if the backend is not running) -->
+<div id="serverWarning" class="server-warning hidden">
+  <strong>Server is not running.</strong>
+  Start it from the project folder with: <code>node server.js</code>
+  &nbsp;then open <code>http://localhost:3000</code>
+</div>
+
+<main>
+
+<!-- =========================== HOME PAGE =========================== -->
+<section id="page-home" class="page">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <p class="hero-badge">University of Mianwali &middot; Department of Computer Science</p>
+      <h1>One portal for students,<br>teachers and administration.</h1>
+      <p class="hero-text">
+        Student Portal is a web application that brings everyday academic work into one place:
+        student records, daily attendance, test results, homework and official notices —
+        each user sees exactly what belongs to their role.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-accent btn-large" data-login-role="student">Student Login</button>
+        <button class="btn btn-outline-light btn-large" data-login-role="teacher">Teacher / Admin Login</button>
+        <button class="btn btn-ghost-light btn-large" data-page="register">Register as Student</button>
+      </div>
+      <div class="hero-points">
+        <span>&#10003; Role-based dashboards</span>
+        <span>&#10003; MySQL database</span>
+        <span>&#10003; Works on mobile</span>
+      </div>
+    </div>
+
+    <!-- Small preview card that shows what the dashboard looks like -->
+    <div class="hero-card" aria-hidden="true">
+      <div class="hero-card-head">
+        <span class="dot dot-red"></span><span class="dot dot-amber"></span><span class="dot dot-green"></span>
+        <span class="hero-card-title">Teacher Dashboard</span>
+      </div>
+      <div class="hero-card-body">
+        <div class="mini-stats">
+          <div class="mini-stat"><strong id="heroStatStudents">—</strong><small>Students</small></div>
+          <div class="mini-stat"><strong id="heroStatPresent">—</strong><small>Present Today</small></div>
+          <div class="mini-stat"><strong id="heroStatNotices">—</strong><small>Notices</small></div>
+        </div>
+        <div class="mini-row"><span>Attendance marked for today</span><span class="pill pill-green">Saved</span></div>
+        <div class="mini-row"><span>New result added — Mathematics</span><span class="pill pill-blue">Result</span></div>
+        <div class="mini-row"><span>Notice published for all students</span><span class="pill pill-amber">Notice</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section" id="features">
+    <h2 class="section-title">What the portal does</h2>
+    <p class="section-subtitle">Six modules cover the complete daily workflow of a class.</p>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-icon">&#128101;</div>
+        <h3>Student Records</h3>
+        <p>Every student has a profile with ID, class and group. Teachers can add students and search the list in seconds.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon">&#128197;</div>
+        <h3>Smart Attendance</h3>
+        <p>Mark a whole group at once, or a single student for an individual session. Percentages are calculated automatically, and students below 75% are flagged in a Low Attendance Report.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon">&#128202;</div>
+        <h3>Results</h3>
+        <p>Enter test marks subject by subject. Students see their own result card with grades, ready to print.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon">&#128218;</div>
+        <h3>Homework</h3>
+        <p>Assignments with subject and due date, visible to every student in the group.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon">&#128227;</div>
+        <h3>Notices</h3>
+        <p>Announcements published by the admin reach all students on their dashboard.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon">&#128274;</div>
+        <h3>Role-Based Access</h3>
+        <p>The admin manages the whole portal and adds teachers. Teachers manage students, attendance, results and homework. Students see only their own record.</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div class="section section-alt" id="how">
+    <h2 class="section-title">How it works</h2>
+    <p class="section-subtitle">From registration to results in four simple steps.</p>
+    <div class="steps-grid">
+      <div class="step-card"><span class="step-number">1</span><h3>Register</h3><p>A student fills the registration form and receives a Student ID.</p></div>
+      <div class="step-card"><span class="step-number">2</span><h3>Log In</h3><p>Students, teachers and admin sign in with their ID and password.</p></div>
+      <div class="step-card"><span class="step-number">3</span><h3>Daily Work</h3><p>Attendance is marked, homework is given and notices are published.</p></div>
+      <div class="step-card"><span class="step-number">4</span><h3>Results</h3><p>Marks are entered once and every student sees their own result card.</p></div>
+    </div>
+  </div>
+
+  <!-- About the project -->
+  <div class="section" id="about">
+    <div class="about-box">
+      <div>
+        <h2 class="section-title left">About this project</h2>
+        <p>
+          This project was developed for the <strong>Web Engineering</strong> course. The front-end is built with
+          HTML, CSS and JavaScript. A Node.js (Express) server provides the API, and all records are stored
+          in a <strong>MySQL</strong> database, so data remains safe even after the browser is closed.
+        </p>
+        <ul class="about-list">
+          <li><strong>Front-end:</strong> HTML5, CSS3, JavaScript</li>
+          <li><strong>Back-end:</strong> Node.js with Express</li>
+          <li><strong>Database:</strong> MySQL</li>
+        </ul>
+        <button class="btn btn-primary" data-page="group">Meet the Project Group</button>
+      </div>
+      <div class="about-panel">
+        <h3>Get started</h3>
+        <p>New students can create their account in a minute and receive
+           their Student ID right away. Teachers and administration sign
+           in with their staff ID to manage records, attendance and results.</p>
+        <div class="about-panel-actions">
+          <button class="btn btn-accent" data-page="register">Register as Student</button>
+          <button class="btn btn-outline-light" data-login-role="student">Student Login</button>
+          <button class="btn btn-ghost-light" data-login-role="teacher">Teacher / Admin Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p><strong>Student Portal</strong> — Web Engineering Project</p>
+    <p>University of Mianwali &middot; SE 5th (Self) &middot; Instructor: Javeria Altaf</p>
+  </footer>
+</section>
+
+<!-- ========================== LOGIN PAGE ========================== -->
+<section id="page-login" class="page hidden">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <span class="brand-mark brand-mark-large" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 9L12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>
+      </span>
+      <h2>Welcome back</h2>
+      <p class="auth-subtitle">Choose your role and sign in to continue.</p>
+
+      <!-- Role tabs -->
+      <div class="tabs" role="tablist">
+        <button id="tab-student" class="tab">Student</button>
+        <button id="tab-teacher" class="tab">Teacher</button>
+        <button id="tab-admin" class="tab">Admin</button>
+      </div>
+
+      <form id="loginForm">
+        <label class="field">
+          <span id="loginIdLabel">Student ID</span>
+          <input type="text" id="loginId" placeholder="e.g. ST-101" autocomplete="username" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required>
+        </label>
+        <p id="loginError" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="loginButton">Log In</button>
+      </form>
+
+
+      <p class="auth-link">New student? <a href="#" data-page="register">Create an account</a></p>
+      <p class="auth-link"><a href="#" data-page="home">&larr; Back to home</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== REGISTER PAGE ======================== -->
+<section id="page-register" class="page hidden">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Student Registration</h2>
+      <p class="auth-subtitle">Fill this form to create your student account. You will receive a Student ID.</p>
+
+      <form id="registerForm">
+        <label class="field"><span>Full Name</span>
+          <input type="text" id="regName" placeholder="e.g. Ahmed Khan" required>
+        </label>
+        <div class="field-row">
+          <label class="field"><span>Class</span>
+            <input type="text" id="regClass" placeholder="e.g. 9th" required>
+          </label>
+          <label class="field"><span>Group / Batch</span>
+            <input type="text" id="regGroup" list="groupList" placeholder="e.g. Class 9-A" required>
+          </label>
+        </div>
+        <label class="field"><span>Phone Number</span>
+          <input type="tel" id="regPhone" placeholder="e.g. 0300-1234567">
+        </label>
+        <label class="field"><span>Choose a Password</span>
+          <input type="password" id="regPassword" placeholder="Minimum 4 characters" required>
+        </label>
+        <p id="registerError" class="form-error hidden"></p>
+        <div id="registerSuccess" class="form-success hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block">Register</button>
+      </form>
+
+      <p class="auth-link">Already registered? <a href="#" data-login-role="student">Log in</a></p>
+      <p class="auth-link"><a href="#" data-page="home">&larr; Back to home</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== PROJECT GROUP PAGE ======================== -->
+<section id="page-group" class="page hidden">
+  <div class="section">
+    <h2 class="section-title">Project Group</h2>
+    <p class="section-subtitle">Web Engineering &middot; SE 5th (Self) &middot; University of Mianwali</p>
+
+    <div class="group-grid">
+      <div class="member-card"><span class="avatar">MT</span><h3>Muhammad Taimoor Ul Hassan</h3><p>Group Member</p></div>
+      <div class="member-card"><span class="avatar">TS</span><h3>Talha Saleh</h3><p>Group Member</p></div>
+      <div class="member-card"><span class="avatar">HA</span><h3>Humayun Arif</h3><p>Group Member</p></div>
+      <div class="member-card"><span class="avatar">FZ</span><h3>Faisal Zaheer</h3><p>Group Member</p></div>
+      <div class="member-card"><span class="avatar">MA</span><h3>Muneeb Ashraf</h3><p>Group Member</p></div>
+    </div>
+
+    <div class="instructor-box">
+      <h3>Course Instructor</h3>
+      <p><strong>Javeria Altaf</strong></p>
+      <p class="muted">Web Engineering &middot; SE 5th (Self)</p>
+    </div>
+
+    <p class="center"><button class="btn btn-primary" data-page="home">Back to Home</button></p>
+  </div>
+</section>
+
+<!-- ======================== STUDENT DASHBOARD ======================== -->
+<section id="page-student" class="page hidden">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <span class="avatar" id="studentAvatar">S</span>
+        <div><strong id="studentNameSide">Student</strong><small id="studentIdSide">Student ID</small></div>
+      </div>
+      <nav class="side-nav">
+        <button data-student-section="overview">Overview</button>
+        <button data-student-section="attendance">My Attendance</button>
+        <button data-student-section="results">My Results</button>
+        <button data-student-section="homework">Homework</button>
+        <button data-student-section="notices">Notices</button>
+        <button data-student-section="leave">Leave Application</button>
+        <button data-student-section="fees">My Fees</button>
+        <button data-student-section="profile">My Profile</button>
+        <button class="logout-btn">Log Out</button>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <!-- Overview -->
+      <div id="student-overview" class="dash-section">
+        <h2 id="studentWelcome">Welcome</h2>
+        <p class="muted">Here is a summary of your academic record.</p>
+        <!-- Low attendance warning: shown by script.js only when
+             this student's attendance is below 75% -->
+        <div id="studentLowAttendanceWarning" class="alert-card alert-warning hidden">
+          <strong>&#9888; Low Attendance Warning</strong>
+          <p id="studentLowAttendanceText">Your attendance is below 75%.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card"><small>Attendance</small><strong id="statAttendance">—</strong><span>overall percentage</span></div>
+          <div class="stat-card"><small>Average Marks</small><strong id="statAverage">—</strong><span>across all subjects</span></div>
+          <div class="stat-card"><small>Homework</small><strong id="statHomework">—</strong><span>assignments given</span></div>
+          <div class="stat-card"><small>Notices</small><strong id="statNotices">—</strong><span>announcements</span></div>
+        </div>
+        <div class="card">
+          <h3>Latest Notice</h3>
+          <div id="latestNotice"><p class="muted">No notices yet.</p></div>
+        </div>
+      </div>
+
+      <!-- Attendance -->
+      <div id="student-attendance" class="dash-section hidden">
+        <h2>My Attendance</h2>
+        <div class="card">
+          <div class="attendance-summary">
+            <div><small>Overall</small><strong id="myAttendancePercent">—</strong></div>
+            <div class="progress"><div id="myAttendanceBar" class="progress-bar"></div></div>
+          </div>
+          <div id="myAttendanceList"></div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="student-results" class="dash-section hidden">
+        <h2>My Results</h2>
+        <div class="card result-card" id="resultCard">
+          <div class="result-head">
+            <div><h3>Result Card</h3><p class="muted" id="resultStudentInfo"></p></div>
+            <button class="btn btn-secondary btn-small no-print" id="printResultBtn">Print</button>
+          </div>
+          <div id="myResultsList"></div>
+        </div>
+      </div>
+
+      <!-- Homework -->
+      <div id="student-homework" class="dash-section hidden">
+        <h2>Homework</h2>
+        <div id="myHomeworkList"></div>
+      </div>
+
+      <!-- Notices -->
+      <div id="student-notices" class="dash-section hidden">
+        <h2>Notices</h2>
+        <div id="myNoticesList"></div>
+      </div>
+
+      <!-- Leave Application -->
+      <div id="student-leave" class="dash-section hidden">
+        <h2>Leave Application</h2>
+        <div class="card">
+          <h3>Apply for Leave</h3>
+          <form id="leaveForm">
+            <div class="field-row">
+              <label class="field"><span>From Date</span><input type="date" id="leaveFrom" required></label>
+              <label class="field"><span>To Date</span><input type="date" id="leaveTo" required></label>
+            </div>
+            <label class="field"><span>Reason</span><textarea id="leaveReason" rows="3" placeholder="Write the reason for your leave..." required></textarea></label>
+            <p id="leaveError" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-primary">Submit Application</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>My Applications</h3>
+          <div id="myLeaveList"></div>
+        </div>
+      </div>
+
+      <!-- My Fees -->
+      <div id="student-fees" class="dash-section hidden">
+        <h2>My Fees</h2>
+        <p class="muted">Your fee payment history. Click Receipt to view or print any receipt.</p>
+        <div class="card">
+          <div id="myFeesList"></div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div id="student-profile" class="dash-section hidden">
+        <h2>My Profile</h2>
+        <div class="card" id="myProfile"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TEACHER / ADMIN DASHBOARD ===================== -->
+<section id="page-staff" class="page hidden">
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="sidebar-user">
+        <span class="avatar" id="staffAvatar">T</span>
+        <div><strong id="staffNameSide">Teacher</strong><small id="staffRoleSide">Teacher</small></div>
+      </div>
+      <nav class="side-nav">
+        <button data-staff-section="overview">Overview</button>
+        <button data-staff-section="students">Students</button>
+        <!-- Teachers, Fees and Notices are ADMIN only. script.js hides
+             these buttons when a teacher is logged in (class admin-only). -->
+        <button data-staff-section="teachers" class="admin-only">Teachers</button>
+        <button data-staff-section="attendance">Attendance</button>
+        <button data-staff-section="results">Results</button>
+        <button data-staff-section="homework">Homework</button>
+        <button data-staff-section="low-attendance">Low Attendance</button>
+        <button data-staff-section="leave">Leave Requests</button>
+        <button data-staff-section="fees" class="admin-only">Fees</button>
+        <button data-staff-section="notices" class="admin-only">Notices</button>
+        <button class="logout-btn">Log Out</button>
+      </nav>
+    </aside>
+
+    <div class="dashboard-main">
+      <!-- Overview -->
+      <div id="staff-overview" class="dash-section">
+        <h2 id="staffWelcome">Welcome</h2>
+        <p class="muted">A quick look at the portal today.</p>
+        <div class="stat-grid">
+          <div class="stat-card"><small>Total Students</small><strong id="staffStatStudents">—</strong><span>registered in portal</span></div>
+          <div class="stat-card"><small>Present Today</small><strong id="staffStatPresent">—</strong><span>attendance marked</span></div>
+          <div class="stat-card"><small>Groups</small><strong id="staffStatGroups">—</strong><span>batches / classes</span></div>
+          <div class="stat-card admin-only"><small>Notices</small><strong id="staffStatNotices">—</strong><span>published</span></div>
+        </div>
+        <!-- Alert cards: script.js fills these from the database.
+             Red/amber warning when action is needed, green when all is well. -->
+        <div id="lowAttendanceAlert" class="alert-card alert-ok">
+          <div>
+            <strong id="lowAttendanceAlertTitle">Low Attendance Alert</strong>
+            <p id="lowAttendanceAlertText">Checking attendance...</p>
+          </div>
+          <button class="btn btn-secondary btn-small" data-staff-section="low-attendance">View Report</button>
+        </div>
+        <div id="pendingLeaveAlert" class="alert-card alert-ok">
+          <div>
+            <strong id="pendingLeaveAlertTitle">Leave Requests</strong>
+            <p id="pendingLeaveAlertText">Checking leave applications...</p>
+          </div>
+          <button class="btn btn-secondary btn-small" data-staff-section="leave">View Requests</button>
+        </div>
+
+        <div class="card">
+          <h3>Quick Actions</h3>
+          <div class="quick-actions">
+            <button class="btn btn-primary" data-staff-section="attendance">Mark Attendance</button>
+            <button class="btn btn-secondary" data-staff-section="students">Add a Student</button>
+            <button class="btn btn-secondary" data-staff-section="results">Enter Results</button>
+            <button class="btn btn-secondary admin-only" data-staff-section="notices">Publish Notice</button>
+            <button class="btn btn-secondary admin-only" data-staff-section="teachers">Add a Teacher</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div id="staff-students" class="dash-section hidden">
+        <h2>Students</h2>
+        <div class="card">
+          <h3>Add New Student</h3>
+          <form id="addStudentForm">
+            <div class="field-row">
+              <label class="field"><span>Full Name</span><input type="text" id="addName" placeholder="Student name" required></label>
+              <label class="field"><span>Class</span><input type="text" id="addClass" placeholder="e.g. 10th" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Group / Batch</span><input type="text" id="addGroup" list="groupList" placeholder="e.g. Class 9-A" required></label>
+              <label class="field"><span>Phone Number</span><input type="tel" id="addPhone" placeholder="e.g. 0300-1234567"></label>
+            </div>
+            <p class="muted small">The student will log in with the generated ID and password <code>1234</code>.</p>
+            <button type="submit" class="btn btn-primary">Add Student</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>All Students</h3>
+            <input type="search" id="studentSearch" class="search-input" placeholder="Search by name or ID...">
+          </div>
+          <div id="studentsTableWrap"></div>
+        </div>
+      </div>
+
+
+      <!-- Teachers (ADMIN only: admin adds/removes teachers) -->
+      <div id="staff-teachers" class="dash-section hidden">
+        <h2>Teachers</h2>
+        <p class="muted">Only the admin can add or remove teachers. A new teacher gets a Teacher ID and can log in right away.</p>
+        <div class="card">
+          <h3>Add New Teacher</h3>
+          <form id="addTeacherForm">
+            <div class="field-row">
+              <label class="field"><span>Full Name</span><input type="text" id="teacherName" placeholder="Teacher name" required></label>
+              <label class="field"><span>Subject</span><input type="text" id="teacherSubject" placeholder="e.g. Mathematics" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Phone Number</span><input type="tel" id="teacherPhone" placeholder="e.g. 0300-1234567"></label>
+              <label class="field"><span>Password</span><input type="text" id="teacherPassword" placeholder="Leave empty for 1234"></label>
+            </div>
+            <p id="teacherError" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-primary">Add Teacher</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>All Teachers</h3>
+          <div id="teachersTableWrap"></div>
+        </div>
+      </div>
+
+      <!-- Homework (teacher + admin) -->
+      <div id="staff-homework" class="dash-section hidden">
+        <h2>Homework</h2>
+        <div class="card">
+          <h3>Give Homework</h3>
+          <form id="homeworkForm">
+            <div class="field-row">
+              <label class="field"><span>Title</span><input type="text" id="homeworkTitle" placeholder="e.g. Exercise 4.2, Q1 to Q10" required></label>
+              <label class="field"><span>Subject</span><input type="text" id="homeworkSubject" placeholder="e.g. Mathematics" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Group / Batch</span><input type="text" id="homeworkGroup" list="groupList" placeholder="e.g. Class 9-A" required></label>
+              <label class="field"><span>Due Date</span><input type="date" id="homeworkDue"></label>
+            </div>
+            <button type="submit" class="btn btn-primary">Give Homework</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Homework Given</h3>
+          <div id="staffHomeworkList"></div>
+        </div>
+      </div>
+
+      <!-- Attendance -->
+      <div id="staff-attendance" class="dash-section hidden">
+        <h2>Attendance</h2>
+        <div class="tabs tabs-wide">
+          <button id="attTabGroup" class="tab">Group Attendance</button>
+          <button id="attTabSingle" class="tab">Single Student</button>
+        </div>
+
+        <!-- Group mode -->
+        <div id="attendanceGroupMode" class="card">
+          <div class="field-row">
+            <label class="field"><span>Group / Batch</span>
+              <select id="attGroup"></select>
+            </label>
+            <label class="field"><span>Date</span>
+              <input type="date" id="attDate">
+            </label>
+          </div>
+          <div id="groupAttendanceList"></div>
+          <div class="form-actions">
+            <button class="btn btn-secondary" id="markAllBtn">Mark All Present</button>
+            <button class="btn btn-primary" id="saveGroupAttendanceBtn">Save Attendance</button>
+          </div>
+        </div>
+
+        <!-- Single student mode -->
+        <div id="attendanceSingleMode" class="card hidden">
+          <div class="field-row">
+            <label class="field"><span>Student</span>
+              <select id="singleStudent"></select>
+            </label>
+            <label class="field"><span>Date</span>
+              <input type="date" id="singleDate">
+            </label>
+          </div>
+          <p class="field-label">Status</p>
+          <div class="status-picker" id="singleStatusPicker">
+            <button type="button" data-status="Present">Present</button>
+            <button type="button" data-status="Absent">Absent</button>
+            <button type="button" data-status="Leave">Leave</button>
+            <button type="button" data-status="Late">Late</button>
+          </div>
+          <p id="singleExistingNote" class="muted small"></p>
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveSingleAttendanceBtn">Save Attendance</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="staff-results" class="dash-section hidden">
+        <h2>Results</h2>
+        <div class="card">
+          <h3>Enter Marks</h3>
+          <form id="resultForm">
+            <div class="field-row">
+              <label class="field"><span>Student</span><select id="resultStudent" required></select></label>
+              <label class="field"><span>Subject</span><input type="text" id="resultSubject" placeholder="e.g. Mathematics" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Marks Obtained</span><input type="number" id="resultMarks" min="0" placeholder="e.g. 42" required></label>
+              <label class="field"><span>Total Marks</span><input type="number" id="resultTotal" min="1" placeholder="e.g. 50" required></label>
+            </div>
+            <p id="resultError" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-primary">Save Result</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Recent Results</h3>
+          <div id="recentResultsList"></div>
+        </div>
+      </div>
+
+      <!-- Low Attendance Report -->
+      <div id="staff-low-attendance" class="dash-section hidden">
+        <h2>Low Attendance Report</h2>
+        <p class="muted">Students whose attendance is below 75%. Calculated by the database with JOIN, GROUP BY and HAVING.</p>
+        <div class="card">
+          <div id="lowAttendanceList"></div>
+        </div>
+      </div>
+
+      <!-- Leave Requests -->
+      <div id="staff-leave" class="dash-section hidden">
+        <h2>Leave Requests</h2>
+        <p class="muted">Leave applications submitted by students. Approve or reject pending requests.</p>
+        <div id="leaveRequestsList"></div>
+      </div>
+
+      <!-- Fees -->
+      <div id="staff-fees" class="dash-section hidden">
+        <h2>Fees</h2>
+        <div class="card">
+          <h3>Record Fee Payment</h3>
+          <form id="feeForm">
+            <div class="field-row">
+              <label class="field"><span>Student</span><select id="feeStudent" required></select></label>
+              <label class="field"><span>Amount (Rs)</span><input type="number" id="feeAmount" min="1" step="0.01" placeholder="e.g. 2000" required></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Month</span><input type="text" id="feeMonth" placeholder="e.g. December 2026" required></label>
+              <label class="field"><span>Date Paid</span><input type="date" id="feeDate" required></label>
+            </div>
+            <label class="field"><span>Remarks (optional)</span><input type="text" id="feeRemarks" placeholder="e.g. Paid in full"></label>
+            <p id="feeError" class="form-error hidden"></p>
+            <button type="submit" class="btn btn-primary">Save Payment</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Fee Payments</h3>
+          <div id="feesList"></div>
+        </div>
+      </div>
+
+      <!-- Notices -->
+      <div id="staff-notices" class="dash-section hidden">
+        <h2>Notices</h2>
+        <div class="card">
+          <h3>Publish a Notice</h3>
+          <form id="noticeForm">
+            <label class="field"><span>Title</span><input type="text" id="noticeTitle" placeholder="e.g. Test on Monday" required></label>
+            <label class="field"><span>Message</span><textarea id="noticeText" rows="3" placeholder="Write the announcement..." required></textarea></label>
+            <button type="submit" class="btn btn-primary">Publish Notice</button>
+          </form>
+        </div>
+        <div id="staffNoticesList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ======================== FEE RECEIPT VIEW ========================
+     Hidden overlay. script.js fills it with one payment's details
+     when a Receipt button is clicked. Print shows only this card. -->
+<div id="receiptView" class="receipt-overlay hidden">
+  <div class="receipt-card" id="receiptCard">
+    <div class="receipt-head">
+      <h2>Student Portal</h2>
+      <p>Fee Receipt</p>
+    </div>
+    <table class="profile-table">
+      <tr><th>Receipt No</th><td id="receiptNo">—</td></tr>
+      <tr><th>Student Name</th><td id="receiptStudent">—</td></tr>
+      <tr><th>Student ID</th><td id="receiptStudentId">—</td></tr>
+      <tr><th>Class / Group</th><td id="receiptClass">—</td></tr>
+      <tr><th>Month</th><td id="receiptMonth">—</td></tr>
+      <tr><th>Amount Paid</th><td id="receiptAmount">—</td></tr>
+      <tr><th>Date Paid</th><td id="receiptDate">—</td></tr>
+      <tr><th>Remarks</th><td id="receiptRemarks">—</td></tr>
+    </table>
+    <div class="receipt-sign">
+      <div><span class="sign-line"></span><small>Received By (Signature)</small></div>
+      <div><span class="sign-line"></span><small>Date</small></div>
+    </div>
+    <p class="muted small center">Thank you. Please keep this receipt for your record.</p>
+    <div class="form-actions no-print">
+      <button class="btn btn-primary" id="printReceiptBtn">Print Receipt</button>
+      <button class="btn btn-secondary" id="closeReceiptBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Existing group names appear as suggestions in the group fields -->
+<datalist id="groupList"></datalist>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
