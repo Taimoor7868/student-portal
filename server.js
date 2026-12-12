@@ -70,17 +70,25 @@ const pool = mysql.createPool(DB_CONFIG);
 // This lets the server read JSON data sent by the website.
 app.use(express.json());
 
-// This serves the website files from this same folder.
-app.use(express.static(path.join(__dirname)));
-
 // Explicit routes for the main website files. On Vercel the
 // app runs as a serverless function, and vercel.json packs
 // these files with the function ("includeFiles") and sends
 // every request here. These routes make sure "/" always
-// opens the homepage, locally and live.
+// opens the homepage, locally and live. They are registered
+// BEFORE express.static below so they always win.
+//
+// Why home.html? On Vercel, a file named index.html gets
+// special handling and is not packed with the function, so
+// "/" and "/index.html" failed live with "Cannot GET" even
+// though style.css/script.js worked. home.html is an exact
+// copy of index.html, so "/" and "/index.html" serve
+// home.html instead. index.html stays for local/VS Code use.
+// IMPORTANT: if you ever edit the homepage, make the same
+// edit in BOTH index.html and home.html so they stay equal.
 const WEBSITE_FILES = {
-  '/': 'index.html',
-  '/index.html': 'index.html',
+  '/': 'home.html',
+  '/index.html': 'home.html',
+  '/home.html': 'home.html',
   '/style.css': 'style.css',
   '/script.js': 'script.js',
   '/data.js': 'data.js',
@@ -91,6 +99,9 @@ Object.keys(WEBSITE_FILES).forEach((route) => {
     res.sendFile(path.join(__dirname, WEBSITE_FILES[route]));
   });
 });
+
+// This serves any other website files from this same folder.
+app.use(express.static(path.join(__dirname)));
 
 // Small helper: send a friendly error if the database fails.
 // The real reason (error code) is written to the server log
