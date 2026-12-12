@@ -1,1 +1,10 @@
-{"rewrites":[{"destination":"/api/index.js","source":"/api/(.*)"}]}
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/api/index.js" }
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{index.html,style.css,script.js,data.js,ERD.png}"
+    }
+  }
+}

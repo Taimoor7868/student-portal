@@ -73,9 +73,30 @@ app.use(express.json());
 // This serves the website files from this same folder.
 app.use(express.static(path.join(__dirname)));
 
+// Explicit routes for the main website files. On Vercel the
+// app runs as a serverless function, and vercel.json packs
+// these files with the function ("includeFiles") and sends
+// every request here. These routes make sure "/" always
+// opens the homepage, locally and live.
+const WEBSITE_FILES = {
+  '/': 'index.html',
+  '/index.html': 'index.html',
+  '/style.css': 'style.css',
+  '/script.js': 'script.js',
+  '/data.js': 'data.js',
+  '/ERD.png': 'ERD.png'
+};
+Object.keys(WEBSITE_FILES).forEach((route) => {
+  app.get(route, (req, res) => {
+    res.sendFile(path.join(__dirname, WEBSITE_FILES[route]));
+  });
+});
+
 // Small helper: send a friendly error if the database fails.
+// The real reason (error code) is written to the server log
+// only — visitors never see database details.
 function sendError(res, error) {
-  console.error(error.message);
+  console.error('Database error:', error.code || '', error.message);
   res.status(500).json({
     error: 'Database error. Please check that MySQL is running and database.sql has been executed.'
   });
